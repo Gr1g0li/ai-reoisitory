@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Georgia Weather — Interactive Forecast Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated atmosphere layers -->
+  <div class="atmosphere" id="atmosphere">
+    <div class="bg-gradient" id="bg-gradient"></div>
+    <div class="sun-layer" id="sun-layer">
+      <div class="sun">
+        <div class="sun-core"></div>
+        <div class="sun-ray ray-1"></div>
+        <div class="sun-ray ray-2"></div>
+        <div class="sun-ray ray-3"></div>
+        <div class="sun-ray ray-4"></div>
+      </div>
+    </div>
+    <div class="clouds-layer" id="clouds-layer"></div>
+    <div class="rain-layer" id="rain-layer"></div>
+    <div class="snow-layer" id="snow-layer"></div>
+    <div class="storm-flash" id="storm-flash"></div>
+    <div class="stars-layer" id="stars-layer"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Top navigation -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <circle cx="11" cy="14" r="6" fill="url(#brandGrad)"/>
+          <path d="M9 22h16a5 5 0 1 0 -1.5 -9.8 7 7 0 0 0 -13.4 2.3A4.5 4.5 0 0 0 9 22z" fill="rgba(255,255,255,0.85)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">საქართველო</span>
+        <span class="brand-sub">Georgia · Live Forecast</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="#map" class="nav-link active">Map</a>
+      <a href="#cities" class="nav-link">Cities</a>
+      <a href="#about" class="nav-link">About</a>
+    </nav>
+    <div class="topbar-meta">
+      <div class="meta-pill glass-soft" id="clock-pill">
+        <span class="meta-label">Tbilisi</span>
+        <span class="meta-value" id="local-time">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main>
+    <section class="hero" id="map">
+      <div class="hero-intro">
+        <h1 class="hero-title">
+          <span class="grad-text">Weather across Georgia</span>
+        </h1>
+        <p class="hero-sub">
+          Click any region or city on the interactive map to see live conditions and a 7-day forecast.
+          The atmosphere reacts to whatever you choose.
+        </p>
+      </div>
+
+      <div class="hero-grid">
+        <!-- Interactive map -->
+        <div class="map-wrap glass">
+          <div class="map-toolbar">
+            <div class="map-toolbar-left">
+              <span class="map-dot"></span>
+              <span class="map-title">Interactive Map of Georgia</span>
+            </div>
+            <div class="map-toolbar-right">
+              <button class="chip" data-filter="all" aria-pressed="true">All</button>
+              <button class="chip" data-filter="capital">Capitals</button>
+              <button class="chip" data-filter="coast">Coast</button>
+              <button class="chip" data-filter="mountain">Mountain</button>
+            </div>
+          </div>
+
+          <div class="map-stage">
+            <svg id="georgia-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="Map of Georgia">
+              <defs>
+                <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.55"/>
+                </linearGradient>
+                <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.06)"/>
+                </linearGradient>
+                <radialGradient id="hotspot" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.9)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+                </filter>
+              </defs>
+
+              <!-- Black Sea -->
+              <rect x="0" y="0" width="220" height="500" fill="url(#seaGrad)"/>
+              <g class="sea-waves" opacity="0.5">
+                <path d="M0,120 Q40,110 80,120 T160,120 T240,120" stroke="rgba(255,255,255,0.35)" fill="none" stroke-width="1"/>
+                <path d="M0,200 Q40,190 80,200 T160,200 T240,200" stroke="rgba(255,255,255,0.25)" fill="none" stroke-width="1"/>
+                <path d="M0,300 Q40,290 80,300 T160,300 T240,300" stroke="rgba(255,255,255,0.3)" fill="none" stroke-width="1"/>
+                <path d="M0,400 Q40,390 80,400 T160,400 T240,400" stroke="rgba(255,255,255,0.2)" fill="none" stroke-width="1"/>
+              </g>
+              <text x="40" y="60" class="sea-label" fill="rgba(255,255,255,0.6)" font-size="14" letter-spacing="3">BLACK SEA</text>
+
+              <!-- Regions of Georgia -->
+              <g id="regions" filter="url(#softShadow)">
+                <!-- Abkhazia -->
+                <path class="region" data-region="abkhazia" data-name="Abkhazia"
+                  d="M210,150 L260,110 L330,95 L380,115 L390,160 L355,180 L300,200 L240,205 Z"/>
+                <!-- Samegrelo-Zemo Svaneti -->
+                <path class="region" data-region="samegrelo" data-name="Samegrelo-Zemo Svaneti"
+                  d="M240,205 L300,200 L380,205 L450,180 L500,205 L480,260 L390,275 L300,265 L240,250 Z"/>
+                <!-- Racha-Lechkhumi -->
+                <path class="region" data-region="racha" data-name="Racha-Lechkhumi"
+                  d="M450,180 L520,150 L590,170 L600,210 L540,220 L500,205 Z"/>
+                <!-- Mtskheta-Mtianeti -->
+                <path class="region" data-region="mtskheta" data-name="Mtskheta-Mtianeti"
+                  d="M600,210 L680,170 L760,180 L770,240 L720,280 L640,275 L600,255 Z"/>
+                <!-- Kakheti -->
+                <path class="region" data-region="kakheti" data-name="Kakheti"
+                  d="M770,240 L860,230 L940,260 L920,360 L860,400 L800,380 L760,330 L750,290 Z"/>
+                <!-- Imereti -->
+                <path class="region" data-region="imereti" data-name="Imereti"
+                  d="M390,275 L480,260 L540,275 L580,310 L530,340 L450,345 L390,320 Z"/>
+                <!-- Shida Kartli -->
+                <path class="region" data-region="shida" data-name="Shida Kartli"
+                  d="M540,275 L640,275 L720,280 L730,330 L650,355 L580,345 L540,320 Z"/>
+                <!-- Guria -->
+                <path class="region" data-region="guria" data-name="Guria"
+                  d="M240,330 L320,310 L390,320 L400,360 L320,380 L250,375 Z"/>
+                <!-- Samegrelo lowlands extension to coast (Poti) -->
+                <path class="region" data-region="samegrelo-coast" data-name="Samegrelo Coast"
+                  d="M210,260 L240,250 L300,265 L320,310 L240,330 L215,310 Z"/>
+                <!-- Adjara -->
+                <path class="region" data-region="adjara" data-name="Adjara"
+                  d="M210,380 L260,360 L330,375 L380,395 L370,440 L310,455 L240,445 L215,420 Z"/>
+                <!-- Samtskhe-Javakheti -->
+                <path class="region" data-region="samtskhe" data-name="Samtskhe-Javakheti"
+                  d="M380,395 L450,360 L540,365 L580,395 L560,450 L470,465 L400,450 Z"/>
+                <!-- Kvemo Kartli -->
+                <path class="region" data-region="kvemo" data-name="Kvemo Kartli"
+                  d="M580,395 L650,365 L730,360 L780,395 L770,445 L690,465 L600,455 Z"/>
+                <!-- Tbilisi enclave -->
+                <path class="region" data-region="tbilisi-region" data-name="Tbilisi"
+                  d="M700,355 L745,345 L770,370 L755,400 L710,400 L690,380 Z"/>
+              </g>
+
+              <!-- Region labels (subtle) -->
+              <g class="region-labels">
+                <text x="305" y="155" data-label="abkhazia">Abkhazia</text>
+                <text x="385" y="240" data-label="samegrelo">Samegrelo</text>
+                <text x="525" y="195" data-label="racha">Racha</text>
+                <text x="685" y="230" data-label="mtskheta">Mtskheta-Mtianeti</text>
+                <text x="855" y="305" data-label="kakheti">Kakheti</text>
+                <text x="475" y="310" data-label="imereti">Imereti</text>
+                <text x="635" y="315" data-label="shida">Shida Kartli</text>
+                <text x="320" y="355" data-label="guria">Guria</text>
+                <text x="295" y="415" data-label="adjara">Adjara</text>
+                <text x="480" y="420" data-label="samtskhe">Samtskhe-Javakheti</text>
+                <text x="685" y="420" data-label="kvemo">Kvemo Kartli</text>
+              </g>
+
+              <!-- Compass -->
+              <g class="compass" transform="translate(940, 60)">
+                <circle r="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)"/>
+                <path d="M0,-16 L4,0 L0,16 L-4,0 Z" fill="rgba(255,255,255,0.9)"/>
+                <text y="-26" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="10" letter-spacing="2">N</text>
+              </g>
+
+              <!-- City markers will be injected here -->
+              <g id="cities-layer"></g>
+            </svg>
+
+            <!-- Hint -->
+            <div class="map-hint" id="map-hint">
+              <span class="pulse-dot"></span>
+              Hover or click a city pin
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-pin capital"></span>Capital</div>
+            <div class="legend-item"><span class="legend-pin coast"></span>Coastal</div>
+            <div class="legend-item"><span class="legend-pin mountain"></span>Mountain</div>
+            <div class="legend-item"><span class="legend-pin city"></span>City</div>
+          </div>
+        </div>
+
+        <!-- Right column: Forecast panel -->
+        <aside class="forecast-panel glass" id="forecast-panel">
+          <div class="panel-header">
+            <div class="panel-loc">
+              <span class="panel-flag">🇬🇪</span>
+              <div>
+                <div class="panel-city" id="panel-city">Tbilisi</div>
+                <div class="panel-region" id="panel-region">Capital · Kvemo Kartli</div>
+              </div>
+            </div>
+            <div class="panel-time" id="panel-time">—</div>
+          </div>
+
+          <div class="now-card">
+            <div class="now-left">
+              <div class="now-icon" id="now-icon">☀</div>
+              <div class="now-info">
+                <div class="now-temp" id="now-temp">—°</div>
+                <div class="now-cond" id="now-cond">Loading…</div>
+              </div>
+            </div>
+            <div class="now-right">
+              <div class="metric">
+                <span class="metric-label">Feels like</span>
+                <span class="metric-value" id="m-feels">—°</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Humidity</span>
+                <span class="metric-value" id="m-hum">—%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Wind</span>
+                <span class="metric-value" id="m-wind">— km/h</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">UV</span>
+                <span class="metric-value" id="m-uv">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section-title">
+            <span>7-Day Forecast</span>
+            <span class="panel-section-sub" id="panel-week-range">—</span>
+          </div>
+
+          <div class="forecast-list" id="forecast-list"></div>
+
+          <div class="panel-footer">
+            <div class="sun-times">
+              <span>↑ <span id="sunrise">—</span></span>
+              <span>↓ <span id="sunset">—</span></span>
+            </div>
+            <div class="updated">Updated just now</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- City list / cards -->
+    <section class="cities-section" id="cities">
+      <div class="section-head">
+        <h2><span class="grad-text">Featured Cities</span></h2>
+        <p class="section-sub">A quick look at the weather across Georgia's biggest cities right now.</p>
+      </div>
+      <div class="city-grid" id="city-grid"></div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-card glass">
+        <h3>About this forecast</h3>
+        <p>
+          This is a stylized weather demo for Georgia (საქართველო). Conditions and 7-day forecasts are
+          generated deterministically per city to demonstrate the interactive map and live weather
+          animations. The same UI works against any real weather API by swapping the data adapter
+          in <code>script.js</code>.
+        </p>
+        <ul class="about-tags">
+          <li>Interactive SVG map</li>
+          <li>Glassmorphism UI</li>
+          <li>Animated weather effects</li>
+          <li>7-day forecast panel</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© Georgia Weather · Built with ❤ for the Caucasus</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
