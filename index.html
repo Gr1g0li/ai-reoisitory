@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakartvelo Weather — Interactive Forecast for Georgia</title>
+  <meta name="description" content="Modern interactive 7-day weather forecast for Georgia. Click any city to see live animated weather, temperatures and a full week ahead." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Animated weather backdrop -->
+  <div class="sky-backdrop" id="skyBackdrop">
+    <div class="sky-gradient" id="skyGradient"></div>
+    <div class="stars" id="stars"></div>
+    <div class="sun-rays" id="sunRays">
+      <div class="sun-core"></div>
+      <div class="sun-ring sun-ring-1"></div>
+      <div class="sun-ring sun-ring-2"></div>
+      <div class="sun-ring sun-ring-3"></div>
+    </div>
+    <div class="cloud-layer" id="cloudLayer"></div>
+    <div class="rain-layer" id="rainLayer"></div>
+    <div class="snow-layer" id="snowLayer"></div>
+    <div class="lightning" id="lightning"></div>
+    <div class="fog-layer" id="fogLayer"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffd27a"/>
+              <stop offset="100%" stop-color="#ff6f91"/>
+            </linearGradient>
+          </defs>
+          <circle cx="11" cy="14" r="7" fill="url(#brandGrad)"/>
+          <path d="M9 22c0-3 2.5-5.5 5.5-5.5h7A4.5 4.5 0 0 1 26 21a4.5 4.5 0 0 1-4.5 4.5H13A4 4 0 0 1 9 22z" fill="rgba(255,255,255,0.92)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Sakartvelo Weather</div>
+        <div class="brand-sub"><span class="ge">საქართველო</span> · Live Forecast</div>
+      </div>
+    </div>
+
+    <nav class="topbar-actions">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="citySearch" type="text" placeholder="Search a city…" autocomplete="off"/>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <button id="unitToggle" class="unit-toggle" title="Toggle units">
+        <span class="active">°C</span><span>°F</span>
+      </button>
+      <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="layout">
+
+    <!-- Hero / Map -->
+    <section class="hero">
+      <div class="hero-head">
+        <div>
+          <h1>Weather across <span class="accent">Georgia</span></h1>
+          <p class="lede">Tap a city or hover a region to see live conditions and the full 7‑day forecast.</p>
+        </div>
+        <div class="legend glass">
+          <span><i class="dot dot-sun"></i> Sunny</span>
+          <span><i class="dot dot-cloud"></i> Cloudy</span>
+          <span><i class="dot dot-rain"></i> Rain</span>
+          <span><i class="dot dot-snow"></i> Snow</span>
+          <span><i class="dot dot-storm"></i> Storm</span>
+        </div>
+      </div>
+
+      <div class="map-stage glass" id="mapStage">
+        <!-- The SVG map of Georgia is rendered into this container by JS -->
+        <div class="map-frame" id="mapFrame"></div>
+
+        <!-- Floating hover preview -->
+        <div class="map-tooltip" id="mapTooltip" aria-hidden="true">
+          <div class="tt-city"></div>
+          <div class="tt-row">
+            <span class="tt-icon"></span>
+            <span class="tt-temp"></span>
+          </div>
+          <div class="tt-cond"></div>
+        </div>
+
+        <!-- Floating mini stat chips on the map -->
+        <div class="map-chips">
+          <div class="chip glass" id="chipRegion">
+            <div class="chip-label">Region</div>
+            <div class="chip-val" id="chipRegionVal">—</div>
+          </div>
+          <div class="chip glass" id="chipTime">
+            <div class="chip-label">Local time</div>
+            <div class="chip-val" id="chipTimeVal">—</div>
+          </div>
+          <div class="chip glass" id="chipCondition">
+            <div class="chip-label">Condition</div>
+            <div class="chip-val" id="chipConditionVal">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right column: forecast panel -->
+    <aside class="forecast-panel glass" id="forecastPanel">
+      <header class="fp-head">
+        <div class="fp-city">
+          <div class="fp-city-name" id="fpCityName">Tbilisi</div>
+          <div class="fp-city-meta" id="fpCityMeta">Tbilisi · <span class="ge" id="fpCityGe">თბილისი</span></div>
+        </div>
+        <div class="fp-now">
+          <div class="fp-icon" id="fpIcon"></div>
+          <div class="fp-temp"><span id="fpTemp">—</span><span class="deg">°</span></div>
+        </div>
+      </header>
+
+      <div class="fp-conditions">
+        <div class="fp-cond" id="fpCond">—</div>
+        <div class="fp-range">
+          H <strong id="fpHigh">—</strong>°  ·  L <strong id="fpLow">—</strong>°  ·  Feels <strong id="fpFeels">—</strong>°
+        </div>
+      </div>
+
+      <div class="fp-stats">
+        <div class="stat">
+          <div class="stat-icon">💧</div>
+          <div>
+            <div class="stat-label">Humidity</div>
+            <div class="stat-val" id="fpHumidity">—</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">🌬️</div>
+          <div>
+            <div class="stat-label">Wind</div>
+            <div class="stat-val" id="fpWind">—</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">☔</div>
+          <div>
+            <div class="stat-label">Precip.</div>
+            <div class="stat-val" id="fpPrecip">—</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">🌅</div>
+          <div>
+            <div class="stat-label">UV index</div>
+            <div class="stat-val" id="fpUv">—</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="fp-section-title">7‑day forecast</h3>
+      <ol class="forecast-list" id="forecastList"></ol>
+
+      <h3 class="fp-section-title">Hourly today</h3>
+      <div class="hourly-strip" id="hourlyStrip"></div>
+
+      <footer class="fp-foot">
+        <small>Conditions update live based on selected city. Click any pin on the map.</small>
+      </footer>
+    </aside>
+
+  </main>
+
+  <!-- Cities grid -->
+  <section class="cities-section">
+    <div class="cities-head">
+      <h2>Major cities at a glance</h2>
+      <p class="muted">Quick view of conditions in Georgia’s key cities.</p>
+    </div>
+    <div class="cities-grid" id="citiesGrid"></div>
+  </section>
+
+  <footer class="site-foot">
+    <span>© <span id="year"></span> Sakartvelo Weather · Built with ♥ for Georgia</span>
+    <span class="ge">გილოცავთ ამინდს!</span>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/weather-effects.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
